@@ -1,37 +1,37 @@
+#!/usr/bin/env python3
+"""Emit the one-line 'Works On My Machine' entry."""
+
 import os
 from pathlib import Path
 
-ENTRY = (
-    "It works on my creator's laptop because his ~/.bashrc exports "
-    "a secret token I am not allowed to mention."
-)
+LINE = "It only runs when the lid rests at forty-two degrees and I promise it dinner."
 
 
-def validate_entry(text: str) -> str:
-    """Ensure the entry line meets length, single-line, and formatting rules."""
-    if not text or text != text.strip():
-        raise ValueError("Entry must not be empty or have leading/trailing whitespace.")
-    if "\n" in text or "\r" in text:
+def _validate_line(line: str) -> str:
+    """Ensure the entry is a clean, single-line string within 1..160 chars and without URLs."""
+    if not line or line != line.strip():
+        raise ValueError("Entry must be non-empty without leading or trailing whitespace.")
+    if "\n" in line or "\r" in line:
         raise ValueError("Entry must be a single line.")
-    if len(text) > 160:
-        raise ValueError(f"Entry exceeds 160 characters ({len(text)}).")
-    if "http://" in text.lower() or "https://" in text.lower():
+    if len(line) > 160:
+        raise ValueError("Entry must be at most 160 characters.")
+    lowered = line.lower()
+    if "http://" in lowered or "https://" in lowered:
         raise ValueError("Entry must not contain URLs.")
-    return text
+    return line
 
 
-def main() -> None:
-    line = validate_entry(ENTRY)
-    print(line)
-
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    output_path = Path(output_dir) / "entry.txt"
-    if output_path.parent.is_dir():
+def main() -> int:
+    entry = _validate_line(LINE)
+    print(entry)
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    if output_dir.is_dir():
         try:
-            output_path.write_text(line + "\n", encoding="utf-8")
+            (output_dir / "entry.txt").write_text(entry + "\n", encoding="utf-8")
         except OSError:
             pass
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
